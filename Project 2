@@ -1,0 +1,71 @@
+-- Project 2: Brazilian E-Commerce UX Analysis
+-- Dataset: Olist E-Commerce (Kaggle)
+-- Tools: PostgreSQL, Looker Studio
+
+-- Query 1: High Freight Cost Orders
+-- Identifying orders where freight >= product price
+SELECT orders.order_id, price, freight_value, review_score FROM orders
+INNER JOIN customer_dataset
+ON customer_dataset.customer_id = orders.customer_id
+INNER JOIN order_items
+ON orders.order_id = order_items.order_id
+INNER JOIN order_reviews
+ON orders.order_id = order_reviews.order_id
+WHERE freight_value >= price
+
+-- Query 2: Problematic Orders by Status & Review
+-- Orders not delivered with low review scores
+SELECT orders.order_id, order_status, review_score FROM orders
+INNER JOIN customer_dataset
+ON customer_dataset.customer_id = orders.customer_id
+INNER JOIN order_items
+ON orders.order_id = order_items.order_id
+INNER JOIN order_reviews
+ON orders.order_id = order_reviews.order_id
+WHERE order_status <> 'delivered' AND review_score < 3
+
+-- Query 3: Top 5 High Value Orders with Perfect Reviews
+SELECT orders.order_id, price, review_score FROM orders
+INNER JOIN customer_dataset
+ON customer_dataset.customer_id = orders.customer_id
+INNER JOIN order_items
+ON orders.order_id = order_items.order_id
+INNER JOIN order_reviews
+ON orders.order_id = order_reviews.order_id
+WHERE review_score = 5
+ORDER BY price DESC
+LIMIT 5
+
+-- Query 4: Avg Review Score by Order Status
+SELECT order_status, COUNT(orders.order_id), AVG(review_score) FROM orders
+INNER JOIN customer_dataset
+ON customer_dataset.customer_id = orders.customer_id
+INNER JOIN order_items
+ON orders.order_id = order_items.order_id
+INNER JOIN order_reviews
+ON orders.order_id = order_reviews.order_id
+GROUP BY order_status
+ORDER BY AVG(review_score) DESC
+
+-- Query 5: Total Revenue & Freight by Order Status
+SELECT order_status, SUM(price), SUM(freight_value) FROM orders
+INNER JOIN customer_dataset
+ON customer_dataset.customer_id = orders.customer_id
+INNER JOIN order_items
+ON orders.order_id = order_items.order_id
+INNER JOIN order_reviews
+ON orders.order_id = order_reviews.order_id
+GROUP BY order_status
+HAVING SUM(price) > 10000
+
+-- Query 6: VIP Customer Loyalty Analysis
+SELECT customer_unique_id, COUNT(orders.order_id),MIN(order_purchase_timestamp),MAX(order_purchase_timestamp) FROM orders
+INNER JOIN customer_dataset
+ON customer_dataset.customer_id = orders.customer_id
+INNER JOIN order_items
+ON orders.order_id = order_items.order_id
+INNER JOIN order_reviews
+ON orders.order_id = order_reviews.order_id
+GROUP BY customer_unique_id
+HAVING COUNT(orders.order_id) > 2
+ORDER BY COUNT(orders.order_id) DESC
